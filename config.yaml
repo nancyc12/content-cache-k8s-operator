@@ -50,6 +50,11 @@ options:
     description: >
       Sets caching time for different response codes.
     default: "200 1h"
+  cache_revalidate:
+    type: boolean
+    description: >
+      Enables revalidation of expired cache items using conditional requests
+    default: False
   client_max_body_size:
     type: string
     description: >

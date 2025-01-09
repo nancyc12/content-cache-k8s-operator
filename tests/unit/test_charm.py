@@ -17,6 +17,7 @@ BASE_CONFIG = {
     "cache_max_size": "10G",
     "cache_use_stale": "error timeout updating http_500 http_502 http_503 http_504",
     "cache_valid": "200 1h",
+    "cache_revalidate": False,
 }
 CACHE_PATH = "/var/lib/nginx/proxy/cache"
 CONTAINER_NAME = "content-cache"
@@ -31,6 +32,7 @@ JUJU_ENV_CONFIG = {
     "NGINX_CACHE_PATH": "/var/lib/nginx/proxy/cache",
     "NGINX_CACHE_USE_STALE": "error timeout updating http_500 http_502 http_503 http_504",
     "NGINX_CACHE_VALID": "200 1h",
+    "NGINX_CACHE_REVALIDATE": False,
     "NGINX_CLIENT_MAX_BODY_SIZE": "1m",
 }
 INGRESS_CONFIG = {

@@ -396,6 +396,7 @@ class ContentCacheCharm(CharmBase):
             "NGINX_CACHE_PATH": CACHE_PATH,
             "NGINX_CACHE_USE_STALE": config["cache_use_stale"],
             "NGINX_CACHE_VALID": config["cache_valid"],
+            "NGINX_CACHE_REVALIDATE": "on" if config["cache_revalidate"] else "off",
             "NGINX_CLIENT_MAX_BODY_SIZE": client_max_body_size,
             "NGINX_KEYS_ZONE": self._generate_keys_zone(site),
             "NGINX_SITE_NAME": site,
