@@ -32,6 +32,11 @@ JUJU_ENV_CONFIG = {
     "NGINX_CACHE_USE_STALE": "error timeout updating http_500 http_502 http_503 http_504",
     "NGINX_CACHE_VALID": "200 1h",
     "NGINX_CLIENT_MAX_BODY_SIZE": "1m",
+    "NGINX_PROXY_CACHE_REVALIDATE": "off",
+    "NGINX_PROXY_CACHE_LOCK": "off",
+    "NGINX_PROXY_CACHE_LOCK_AGE": "5s",
+    "NGINX_PROXY_CACHE_LOCK_TIMEOUT": "5s",
+    "NGINX_PROXY_CACHE_BACKGROUND_UPDATE": "off",
 }
 INGRESS_CONFIG = {
     "max-body-size": "1m",
@@ -561,6 +566,51 @@ class TestCharm:
         with open("tests/files/nginx_config_client_max_body_size.txt", "r") as f:
             expected = f.read()
             assert harness.charm._make_nginx_config(env_config) == expected
+
+    def test_make_nginx_config_proxy_cache_options(self):
+        """
+        arrange: define nginx config with proxy_cache options enabled
+        act: set nginx config
+        assert: ensure envConfig returned includes proxy_cache directives
+        """
+        config = self.config
+        harness = self.harness
+        harness.disable_hooks()
+        config["proxy_cache_revalidate"] = True
+        config["proxy_cache_lock"] = True
+        config["proxy_cache_lock_age"] = "10s"
+        config["proxy_cache_lock_timeout"] = "15s"
+        config["proxy_cache_background_update"] = True
+        harness.update_config(config)
+        env_config = harness.charm._make_env_config()
+        nginx_config = harness.charm._make_nginx_config(env_config)
+        assert "proxy_cache_revalidate on" in nginx_config
+        assert "proxy_cache_lock on" in nginx_config
+        assert "proxy_cache_lock_age 10s" in nginx_config
+        assert "proxy_cache_lock_timeout 15s" in nginx_config
+        assert "proxy_cache_background_update on" in nginx_config
+
+    def test_make_env_config_proxy_cache_options(self):
+        """
+        arrange: define env config with proxy_cache options enabled
+        act: set env config
+        assert: ensure env_config includes the new proxy_cache environment variables
+        """
+        config = self.config
+        harness = self.harness
+        harness.disable_hooks()
+        config["proxy_cache_revalidate"] = True
+        config["proxy_cache_lock"] = True
+        config["proxy_cache_lock_age"] = "10s"
+        config["proxy_cache_lock_timeout"] = "15s"
+        config["proxy_cache_background_update"] = True
+        harness.update_config(config)
+        env_config = harness.charm._make_env_config()
+        assert env_config["NGINX_PROXY_CACHE_REVALIDATE"] == "on"
+        assert env_config["NGINX_PROXY_CACHE_LOCK"] == "on"
+        assert env_config["NGINX_PROXY_CACHE_LOCK_AGE"] == "10s"
+        assert env_config["NGINX_PROXY_CACHE_LOCK_TIMEOUT"] == "15s"
+        assert env_config["NGINX_PROXY_CACHE_BACKGROUND_UPDATE"] == "on"
 
     def test_missing_charm_configs(self):
         """

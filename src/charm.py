@@ -377,6 +377,13 @@ class ContentCacheCharm(CharmBase):
 
         client_max_body_size = config["client_max_body_size"]
 
+        # Build proxy_cache directives
+        proxy_cache_revalidate = "on" if config.get("proxy_cache_revalidate", False) else "off"
+        proxy_cache_lock = "on" if config.get("proxy_cache_lock", False) else "off"
+        proxy_cache_background_update = (
+            "on" if config.get("proxy_cache_background_update", False) else "off"
+        )
+
         env_config = {
             "CONTAINER_PORT": CONTAINER_PORT,
             "CONTENT_CACHE_BACKEND": backend,
@@ -399,6 +406,11 @@ class ContentCacheCharm(CharmBase):
             "NGINX_CLIENT_MAX_BODY_SIZE": client_max_body_size,
             "NGINX_KEYS_ZONE": self._generate_keys_zone(site),
             "NGINX_SITE_NAME": site,
+            "NGINX_PROXY_CACHE_REVALIDATE": proxy_cache_revalidate,
+            "NGINX_PROXY_CACHE_LOCK": proxy_cache_lock,
+            "NGINX_PROXY_CACHE_LOCK_AGE": config.get("proxy_cache_lock_age", "5s"),
+            "NGINX_PROXY_CACHE_LOCK_TIMEOUT": config.get("proxy_cache_lock_timeout", "5s"),
+            "NGINX_PROXY_CACHE_BACKGROUND_UPDATE": proxy_cache_background_update,
         }
 
         return env_config
