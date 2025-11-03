@@ -26,6 +26,11 @@ server {{
         proxy_cache {NGINX_KEYS_ZONE};
         proxy_cache_use_stale {NGINX_CACHE_USE_STALE};
         proxy_cache_valid {NGINX_CACHE_VALID};
+        proxy_cache_revalidate {NGINX_PROXY_CACHE_REVALIDATE};
+        proxy_cache_lock {NGINX_PROXY_CACHE_LOCK};
+        proxy_cache_lock_age {NGINX_PROXY_CACHE_LOCK_AGE};
+        proxy_cache_lock_timeout {NGINX_PROXY_CACHE_LOCK_TIMEOUT};
+        proxy_cache_background_update {NGINX_PROXY_CACHE_BACKGROUND_UPDATE};
         {NGINX_CACHE_ALL};
     }}
 
