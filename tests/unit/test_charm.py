@@ -66,6 +66,47 @@ DATE_19 = (datetime.now() - timedelta(minutes=19, seconds=55)).strftime("%d/%b/%
 
 
 class TestCharm:
+    @pytest.mark.parametrize(
+        "proxy_cache_options,expected",
+        [
+            ("proxy_cache_lock on; proxy_cache_background_update on;", "proxy_cache_lock on; proxy_cache_background_update on;"),
+            ("proxy_cache_lock on; invalid_directive on; proxy_cache_background_update on;", "proxy_cache_lock on; proxy_cache_background_update on;"),
+            ("proxy_cache_lock on; #comment; proxy_cache_background_update on;", "proxy_cache_lock on; proxy_cache_background_update on;"),
+            ("", ""),
+            ("proxy_cache_lock on", "proxy_cache_lock on;"),
+            ("proxy_cache_lock on; proxy_cache_lock_timeout 5s; proxy_cache_lock_age 10s;", "proxy_cache_lock on; proxy_cache_lock_timeout 5s; proxy_cache_lock_age 10s;"),
+            ("proxy_cache_lock on; not_proxy_cache on; proxy_cache_background_update on;", "proxy_cache_lock on; proxy_cache_background_update on;"),
+        ]
+    )
+    def test_proxy_cache_options_validation(self, proxy_cache_options, expected):
+        """
+        arrange: set proxy_cache_options config
+        act: generate env config
+        assert: only valid proxy_cache_* lines are included
+        """
+        config = self.config.copy()
+        config["proxy_cache_options"] = proxy_cache_options
+        harness = self.harness
+        harness.disable_hooks()
+        harness.update_config(config)
+        env_config = harness.charm._make_env_config()
+        assert env_config["PROXY_CACHE_OPTIONS"].strip() == expected.strip()
+
+    def test_make_nginx_config_with_proxy_cache_options(self):
+        """
+        arrange: set proxy_cache_options config
+        act: generate nginx config
+        assert: options are injected in the template
+        """
+        config = self.config.copy()
+        config["proxy_cache_options"] = "proxy_cache_lock on; proxy_cache_background_update on;"
+        harness = self.harness
+        harness.disable_hooks()
+        harness.update_config(config)
+        env_config = harness.charm._make_env_config()
+        nginx_config = harness.charm._make_nginx_config(env_config)
+        assert "proxy_cache_lock on;" in nginx_config
+        assert "proxy_cache_background_update on;" in nginx_config
     """Unit test battery for the content-cache charm.
 
     Attrs:

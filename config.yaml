@@ -60,3 +60,11 @@ options:
     description: >
       The name of the K8s secret to be associated with the ingress resource.
     default: ""
+
+  proxy_cache_options:
+    type: string
+    description: |
+      (Advanced) Additional NGINX proxy_cache* directives to inject into the location block.
+      Example: "proxy_cache_lock on; proxy_cache_background_update on;"
+      Only directives starting with proxy_cache_ are allowed. Invalid lines will be ignored.
+    default: ""

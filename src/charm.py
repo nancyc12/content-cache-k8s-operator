@@ -377,6 +377,18 @@ class ContentCacheCharm(CharmBase):
 
         client_max_body_size = config["client_max_body_size"]
 
+        # Validate and format proxy_cache_options
+        raw_options = config.get("proxy_cache_options", "")
+        valid_lines = []
+        for line in raw_options.split(";"):
+            line = line.strip()
+            if line and line.startswith("proxy_cache_"):
+                # Only allow valid NGINX directive names (letters, underscores, digits)
+                directive = line.split()[0]
+                if directive.replace("_", "").isalnum():
+                    valid_lines.append(line + ";")
+        proxy_cache_options = " ".join(valid_lines) if valid_lines else ""
+
         env_config = {
             "CONTAINER_PORT": CONTAINER_PORT,
             "CONTENT_CACHE_BACKEND": backend,
@@ -399,6 +411,7 @@ class ContentCacheCharm(CharmBase):
             "NGINX_CLIENT_MAX_BODY_SIZE": client_max_body_size,
             "NGINX_KEYS_ZONE": self._generate_keys_zone(site),
             "NGINX_SITE_NAME": site,
+            "PROXY_CACHE_OPTIONS": proxy_cache_options,
         }
 
         return env_config

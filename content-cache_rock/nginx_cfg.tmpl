@@ -27,6 +27,7 @@ server {{
         proxy_cache_use_stale {NGINX_CACHE_USE_STALE};
         proxy_cache_valid {NGINX_CACHE_VALID};
         {NGINX_CACHE_ALL};
+    {PROXY_CACHE_OPTIONS}
     }}
 
     location = /stub_status {{
